@@ -46,7 +46,10 @@ export default function Landing() {
     <div className="landing hero-glow">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
         <Logo big />
-        <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'Dashboard' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>Get started</Link></Button></div>
+        <nav className="flex gap-7 text-sm font-medium text-muted max-lg:hidden" aria-label="Page sections">
+          {[['Why BriefReady', 'why'], ['How it works', 'how'], ['Features', 'features'], ['Live example', 'example']].map(([label, id]) => <a key={id} href={`#${id}`} className="border-b-2 border-transparent py-1 hover:border-violet hover:text-violet">{label}</a>)}
+        </nav>
+        <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'My projects' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>Try it free</Link></Button></div>
       </header>
       <main className="mx-auto max-w-6xl px-4">
         <section className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
@@ -59,7 +62,20 @@ export default function Landing() {
           <div className="transition-transform duration-500 lg:rotate-2 lg:hover:rotate-0 [&>div]:shadow-2xl [&>div]:shadow-violet/20"><Demo /></div>
         </section>
 
-        <section className="border-t border-line py-14">
+        <section id="why" className="scroll-mt-4 border-t border-line py-14">
+          <h2 className="mb-6 text-2xl font-semibold">Why not just ask a chatbot?</h2>
+          <div className="grid gap-5 md:grid-cols-2">
+            {[['A general AI chat', ['Proof for each requirement depends on your prompt', 'Gaps can get filled with assumptions', 'No fixed readiness score', 'Changes live in a long chat thread']],
+              ['BriefReady', ['Every “Confirmed” item is checked against the client’s own words', 'Gaps are marked Missing and turned into questions', 'A visible 0–100 readiness formula', 'Version history you can compare and restore']]].map(([name, points], i) => (
+              <Reveal key={name as string} i={i}><Card className={i ? 'border-violet bg-violet/10 p-7' : 'p-7'}>
+                <h3 className="mb-4 text-lg font-semibold">{name}</h3>
+                <ul className="space-y-3 text-sm">{(points as string[]).map((p) => <li key={p} className="flex gap-3"><span className={i ? 'font-bold text-green' : 'font-bold text-muted'}>{i ? '✓' : '–'}</span>{p}</li>)}</ul>
+              </Card></Reveal>
+            ))}
+          </div>
+        </section>
+
+        <section id="how" className="scroll-mt-4 border-t border-line py-14">
           <h2 className="text-2xl font-semibold">How it works</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-4">
             {[['Paste the request', 'Use the client’s own words.'], ['Sort what is known', 'Confirmed with evidence, unclear, or missing.'], ['Ask the right questions', 'Answers become evidence and raise readiness.'], ['Approve the brief', 'Edit, version and export it as PDF.']].map(([t, d], i) => (
@@ -75,7 +91,7 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="py-14">
+        <section id="example" className="scroll-mt-4 py-14">
           <h2 className="mb-2 text-2xl font-semibold">Example project analysis</h2>
           <p className="mb-5 text-muted">“Users should be able to register. Add advanced user management.”</p>
           <div className="grid gap-4 md:grid-cols-3">

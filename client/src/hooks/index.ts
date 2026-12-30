@@ -17,6 +17,17 @@ export function useFetch<T>(url: string) {
   return { data: current ? state.data : null, error: current ? state.error : '', reload };
 }
 
+/** Seconds since `active` became true, for long-running work. */
+export function useElapsed(active: boolean) {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!active) return setSeconds(0);
+    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return seconds;
+}
+
 /** Runs a write, shows the outcome, and reports whether it succeeded. */
 export function useAction() {
   const [busy, setBusy] = useState(false);

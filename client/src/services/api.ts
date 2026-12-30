@@ -1,4 +1,5 @@
-import axios, { AxiosError } from 'axios';
+import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
+import { toast } from 'sonner';
 
 export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api', timeout: 180_000 });
 
@@ -7,6 +8,26 @@ export const tokenStore = {
   set: (t: string | null) => { try { if (t) localStorage.setItem('br_token', t); else localStorage.removeItem('br_token'); } catch { /* private mode */ } },
 };
 
+// Free hosting sleeps when idle, so the first request can take close to a minute. Tell the user.
+type Timed = InternalAxiosRequestConfig & { slow?: ReturnType<typeof setTimeout> };
+let slowCount = 0;
+const settle = (c?: Timed) => {
+  if (!c?.slow) return;
+  clearTimeout(c.slow); c.slow = undefined;
+  if (--slowCount === 0) toast.dismiss('waking');
+};
+api.interceptors.request.use((c: Timed) => {
+  if (!c.url?.startsWith('/analysis')) {
+    settle(c);
+    slowCount++;
+    c.slow = setTimeout(() => toast.loading('Waking up the server. This can take up to a minute.', { id: 'waking' }), 5000);
+  }
+  return c;
+});
+api.interceptors.response.use(
+  (r) => { settle(r.config); return r; },
+  (e: AxiosError) => { settle(e.config as Timed | undefined); return Promise.reject(e); },
+);
 api.interceptors.request.use((c) => { const t = tokenStore.get(); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 api.interceptors.response.use(undefined, async (error: AxiosError) => {
   const config = error.config as (typeof error.config & { retries?: number }) | undefined;

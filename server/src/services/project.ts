@@ -31,17 +31,19 @@ export async function loadData(project: ProjectDoc) {
   return { requirements, risks, questions, criteria };
 }
 
-export async function refreshReadiness(project: ProjectDoc) {
+type Data = Awaited<ReturnType<typeof loadData>>;
+
+export async function refreshReadiness(project: ProjectDoc, data?: Data) {
   if (project.status === 'draft') return null;
-  const { requirements, criteria } = await loadData(project);
+  const { requirements, criteria } = data ?? await loadData(project);
   const readiness = computeReadiness(requirements, criteria);
   await Project.updateOne({ _id: project._id }, { readiness });
   return readiness;
 }
 
 /** Brings untouched brief sections up to date with the data. Hand-edited or approved sections are left alone. */
-export async function syncBrief(project: ProjectDoc) {
-  const data = await loadData(project);
+export async function syncBrief(project: ProjectDoc, loaded?: Data) {
+  const data = loaded ?? await loadData(project);
   const fresh = buildSections({ project: project.toObject() as never, ...data });
   const existing = await Brief.findOne({ project: project._id });
   if (!existing) return Brief.create({ owner: project.owner, project: project._id, sections: fresh });

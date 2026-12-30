@@ -87,9 +87,8 @@ export async function regenerateGraph(req: Request, res: Response) {
 async function afterChange(req: Request, projectId: unknown, action: string) {
   const project = await ownedProject(req.userId, String(projectId));
   if (project.status === 'approved') await Project.updateOne({ _id: project._id }, { status: 'analyzed' });
-  await refreshReadiness(project);
-  await syncBrief(project);
-  await log(req.userId, project, action);
+  const data = await loadData(project); // read once, then write in parallel
+  await Promise.all([refreshReadiness(project, data), syncBrief(project, data), log(req.userId, project, action)]);
 }
 
 function confirmEvidence(evidence: string, source: string) {

@@ -9,6 +9,7 @@ import '@fontsource-variable/fraunces/wght.css';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import './index.css';
 import { useAuth, useTheme } from './store';
+import { api } from './services/api';
 import { Button, Skeleton } from './components/ui';
 import { AppLayout, ProjectLayout } from './components/Layout';
 
@@ -77,6 +78,9 @@ function App() {
     </ErrorBoundary>
   );
 }
+
+// Start waking the API as soon as the page opens, before the user logs in.
+void api.get('/health').catch(() => {});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode><MotionConfig reducedMotion="user"><BrowserRouter><App /></BrowserRouter></MotionConfig></StrictMode>,

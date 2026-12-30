@@ -5,7 +5,6 @@ import { extractByRules, missingByRules, planByRules, scopeCreepScan } from './r
 import { normalizeInput, verifyEvidence, contentWords, sentences } from './evidence.js';
 import { checklistFor } from './templates.js';
 import { generate, liveAI } from './gemini.js';
-import { env } from '../utils/env.js';
 
 export type VerifiedRequirement = RequirementDraft & { sourceSentence: string };
 export type RiskDraft = Planning['risks'][number] & { creepScore?: number; signals?: string[] };
@@ -18,6 +17,7 @@ const State = Annotation.Root({
   requirements: last<VerifiedRequirement[]>(() => []),
   planning: last<Planning | null>(() => null),
   risks: last<RiskDraft[]>(() => []),
+  model: last<string | null>(() => null),
   trace: Annotation<string[]>({ reducer: (a, b) => a.concat(b), default: () => [] }),
   warnings: Annotation<string[]>({ reducer: (a, b) => a.concat(b), default: () => [] }),
 });
@@ -41,23 +41,30 @@ const normalize = (s: S) => ({ source: normalizeInput(s.raw), trace: ['Input pro
 async function extract(s: S) {
   const fallback = () => extractByRules(s.source, s.type);
   let drafts: RequirementDraft[];
+  let planning: Planning | null = null;
+  let model: string | null = null;
   const warnings: string[] = [];
   if (liveAI()) {
     try {
-      drafts = (await generate(extractionSchema, `Extract requirements from the client request.
+      // One call returns requirements and the plan together: half the waiting and half the quota.
+      const reply = await generate(extractionSchema.extend(planningSchema.shape), `Extract requirements from the client request, then plan.
 - status "confirmed": explicitly stated. "evidence" must be an exact, contiguous quote from the request, and the title must claim nothing beyond that quote.
 - status "unclear": stated but vague (modern, fast, secure, quickly...). Quote it in "evidence" and explain in "reason".
 - status "missing": important information absent for a ${s.type} project (consider: ${checklistFor(s.type).map((c) => c.title).join(', ')}). Leave evidence empty.
 Categories cover objectives, features, functional and non-functional requirements, pages, integrations, deliverables, deadlines, budget and responsibilities. priority is MoSCoW.
+Also produce: delivery risks, client questions (each explaining why it matters), testable acceptance criteria for CONFIRMED items only (requirementIndex is the zero-based position in your requirements array), and an effort estimate.
+Be concise: at most 25 requirements, 6 risks, 8 questions, 3 criteria per item and 4 phases. One short sentence per text field.
 <client_request>
 ${s.source}
-</client_request>`)).requirements;
+</client_request>`, { used: (m) => { model = m; } });
+      drafts = reply.requirements;
+      planning = { risks: reply.risks, questions: reply.questions, criteria: reply.criteria.filter((c) => reply.requirements[c.requirementIndex]?.status === 'confirmed'), estimate: reply.estimate };
     } catch {
       drafts = fallback();
-      warnings.push('Gemini extraction failed: rule-based extraction was used instead.');
+      warnings.push('Gemini did not answer in time or failed: rule-based results were used instead. You can re-analyse.');
     }
   } else drafts = fallback();
-  return { requirements: drafts.map((d) => ({ ...d, sourceSentence: '' })), trace: ['Requirement extraction'], warnings };
+  return { requirements: drafts.map((d) => ({ ...d, sourceSentence: '' })), planning, model, trace: ['Requirement extraction'], warnings };
 }
 
 const validateEvidence = (s: S) => ({ ...enforceEvidence(s.requirements, s.source), trace: ['Evidence validation'] });
@@ -78,24 +85,10 @@ function missing(s: S) {
   return { requirements: [...s.requirements, ...extra], trace: ['Missing information'] };
 }
 
-async function plan(s: S) {
-  const warnings: string[] = [];
-  let planning: Planning | null = null;
-  if (liveAI()) {
-    try {
-      planning = await generate(planningSchema, `For this ${s.type} project produce delivery risks, client questions (each explaining why it matters), testable acceptance criteria for CONFIRMED items only (requirementIndex refers to the list), and an effort estimate.
-<client_request>
-${s.source}
-</client_request>
-Requirements (index. status category: title):
-${s.requirements.map((r, i) => `${i}. ${r.status} ${r.category}: ${r.title}`).join('\n')}`);
-      planning.criteria = planning.criteria.filter((c) => s.requirements[c.requirementIndex]?.status === 'confirmed');
-    } catch {
-      warnings.push('Gemini planning failed: rule-based risks, questions, criteria and estimate were used instead.');
-    }
-  }
-  planning ??= planByRules(s.source, s.type, s.requirements);
-  return { planning, warnings, trace: ['Risk analysis', 'Client question generation'] };
+function plan(s: S) {
+  // Gemini's plan arrives with the extraction. Otherwise (demo mode or failure) the rules build it.
+  const planning = s.planning ?? planByRules(s.source, s.type, s.requirements);
+  return { planning, trace: ['Risk analysis', 'Client question generation'] };
 }
 
 const scope = (s: S) => ({ risks: [...scopeCreepScan(s.source), ...s.planning!.risks], trace: ['Scope creep scan'] });
@@ -110,7 +103,8 @@ function quality(s: S) {
     seen.add(k); keep.push(i); return true;
   });
   const gate = enforceEvidence(reqs, s.source);
-  const criteria = s.planning!.criteria.filter((c) => keep.includes(c.requirementIndex)).map((c) => ({ ...c, requirementIndex: keep.indexOf(c.requirementIndex) }));
+  // Filtered after the evidence gate, so demoted items get no criteria.
+  const criteria = s.planning!.criteria.filter((c) => keep.includes(c.requirementIndex) && gate.requirements[keep.indexOf(c.requirementIndex)].status === 'confirmed').map((c) => ({ ...c, requirementIndex: keep.indexOf(c.requirementIndex) }));
   return { requirements: gate.requirements, warnings: gate.warnings, planning: { ...s.planning!, criteria }, trace: ['Brief generation', 'Quality validation'] };
 }
 
@@ -125,10 +119,9 @@ const graph = new StateGraph(State)
 
 export async function analyze(raw: string, type: ProjectType) {
   const r = await graph.invoke({ raw, type });
-  const fellBack = r.warnings.filter((w) => w.startsWith('Gemini')).length;
-  const mode: 'demo' | 'gemini' | 'fallback' = !liveAI() ? 'demo' : fellBack === 2 ? 'fallback' : 'gemini';
+  const mode: 'demo' | 'gemini' | 'fallback' = !liveAI() ? 'demo' : r.model ? 'gemini' : 'fallback';
   return {
     requirements: r.requirements, planning: r.planning!, risks: r.risks,
-    meta: { mode, model: mode === 'gemini' ? env.geminiModel : null, partialFallback: mode === 'gemini' && fellBack > 0, stages: r.trace, warnings: r.warnings, sentences: sentences(r.source).length, at: new Date().toISOString() },
+    meta: { mode, model: r.model, partialFallback: false, stages: r.trace, warnings: r.warnings, sentences: sentences(r.source).length, at: new Date().toISOString() },
   };
 }

@@ -16,7 +16,7 @@ import { env } from '../utils/env.js';
 export async function run(req: Request, res: Response) {
   const { projectId } = body(v.byProject, req.body);
   await ownedProject(req.userId, projectId);
-  const stale = new Date(Date.now() - 10 * 60_000);
+  const stale = new Date(Date.now() - 2 * 60_000);
   // Atomic claim so two clicks cannot run two analyses over each other.
   const before = await Project.findOneAndUpdate(
     { _id: projectId, owner: req.userId, $or: [{ status: { $ne: 'analyzing' } }, { analysisStartedAt: { $lt: stale } }] },

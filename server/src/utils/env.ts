@@ -19,6 +19,8 @@ export const env = {
   clientOrigins: (process.env.CLIENT_ORIGIN ?? 'http://localhost:5173').split(',').map((s) => s.trim().replace(/\/$/, '')),
   geminiKey: process.env.GEMINI_API_KEY?.trim() ?? '',
   geminiModel: process.env.GEMINI_MODEL ?? 'gemini-3.8-flash',
+  geminiFallbackModel: process.env.GEMINI_FALLBACK_MODEL ?? 'gemini-3.5-flash-lite',
+  geminiTimeoutMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 30_000),
   geminiBaseUrl: process.env.GEMINI_BASE_URL ?? '',
   redisUrl: process.env.REDIS_URL ?? '',
   authRateLimit: Number(process.env.AUTH_RATE_LIMIT ?? 50),

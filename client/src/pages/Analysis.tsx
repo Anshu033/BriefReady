@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Trash2, Play, ShieldCheck } from 'lucide-react';
 import { useProject } from '../components/Layout';
-import { useAction } from '../hooks';
+import { useAction, useElapsed } from '../hooks';
 import { api } from '../services/api';
 import type { Question, Task } from '../services/types';
 import { Badge, Button, Card, Empty, Input, Modal, Textarea, cn } from '../components/ui';
@@ -34,6 +34,7 @@ export default function Analysis() {
   const [task, setTask] = useState({ title: '', assignee: '', role: '' });
   const [confirmDelete, setConfirmDelete] = useState(false);
   const navigate = useNavigate();
+  const seconds = useElapsed(busy && !editing && !confirmDelete);
   const r = project.readiness;
   const [filter, setFilter] = useState('all');
   const tone = { confirmed: 'bg-green/15 text-green', unclear: 'bg-amber/15 text-amber', missing: 'bg-red/15 text-red' };
@@ -52,7 +53,7 @@ export default function Analysis() {
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Original request</h2>
           <div className="flex gap-2">
             <Button size="sm" variant="outline" onClick={() => { setInput(project.rawInput); setEditing(true); }}>Edit</Button>
-            <Button size="sm" busy={busy} onClick={analyze}><Play className="size-3.5" />{meta ? 'Re-analyse' : 'Start AI analysis'}</Button>
+            <Button size="sm" busy={busy} onClick={analyze}><Play className="size-3.5" />{busy && seconds > 1 ? `Working… ${seconds}s` : meta ? 'Re-analyse' : 'Start AI analysis'}</Button>
             <Button size="sm" variant="danger" aria-label="Delete project" onClick={() => setConfirmDelete(true)}><Trash2 className="size-3.5" /></Button>
           </div>
         </div>

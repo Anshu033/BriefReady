@@ -5,12 +5,13 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { start } from './helpers.js';
 
-let failing = false, extractionCalls = 0;
+let failing = false, hanging = false, extractionCalls = 0;
 const seen: any[] = [];
 const stub = http.createServer((req, res) => {
   let raw = '';
   req.on('data', (c) => (raw += c));
   req.on('end', () => {
+    if (hanging) return; // never answers: the time limit must end it
     if (failing) { res.writeHead(503); return void res.end('{"error":{"code":503,"message":"overloaded"}}'); }
     const body = JSON.parse(raw);
     seen.push(body);
@@ -19,15 +20,16 @@ const stub = http.createServer((req, res) => {
     let part: any;
     if (fn) part = { functionCall: { name: fn, args: { summary: 'Adds OAuth.', areas: [{ area: 'Authentication', affected: true, detail: 'OAuth' }], newDependencies: ['Google OAuth'], risks: [], actions: ['Confirm'] } } };
     else if (prompt.startsWith('Extract')) {
+      const plan = { risks: [], questions: [{ priority: 'critical', question: 'When do you launch?', why: 'Planning' }], criteria: [{ requirementIndex: 0, items: ['Valid credentials sign in.'] }, { requirementIndex: 1, items: ['Should be dropped.'] }], estimate: { complexity: 'low', phases: [{ name: 'Build', effortDays: 3, tasks: [] }], roles: ['Developer'] } };
       extractionCalls++;
       const base = { description: '', reason: '', confidence: 0.9, priority: 'must', responsible: 'unassigned' };
       // First reply is invalid on purpose so the retry path runs.
-      part = { text: extractionCalls === 1 ? '{"requirements": "nope"}' : JSON.stringify({ requirements: [
+      part = { text: extractionCalls === 1 ? '{"requirements": "nope"}' : JSON.stringify({ ...plan, requirements: [
         { ...base, title: 'Customer login', category: 'functional', status: 'confirmed', evidence: 'Customers can log in' },
         { ...base, title: 'Stripe payments', category: 'integration', status: 'confirmed', evidence: 'Customers pay with Stripe' },
       ] }) };
     } else if (prompt.startsWith('Audit')) part = { text: '{"issues":[]}' };
-    else part = { text: JSON.stringify({ risks: [], questions: [{ priority: 'critical', question: 'When do you launch?', why: 'Planning' }], criteria: [{ requirementIndex: 0, items: ['Valid credentials sign in.'] }, { requirementIndex: 1, items: ['Should be dropped.'] }], estimate: { complexity: 'low', phases: [{ name: 'Build', effortDays: 3, tasks: [] }], roles: ['Developer'] } }) };
+    else part = { text: '{}' };
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify({ candidates: [{ content: { role: 'model', parts: [part] }, finishReason: 'STOP' }] }));
   });
@@ -36,11 +38,11 @@ const stub = http.createServer((req, res) => {
 let api: Awaited<ReturnType<typeof start>>['api'], stop: () => Promise<void>, token = '', projectId = '';
 before(async () => {
   await new Promise<void>((r) => stub.listen(0, r));
-  ({ api, stop } = await start('briefready_test_gemini', { GEMINI_API_KEY: 'stub-key', GEMINI_BASE_URL: `http://127.0.0.1:${(stub.address() as AddressInfo).port}` }));
+  ({ api, stop } = await start('briefready_test_gemini', { GEMINI_API_KEY: 'stub-key', GEMINI_TIMEOUT_MS: '2000', GEMINI_BASE_URL: `http://127.0.0.1:${(stub.address() as AddressInfo).port}` }));
   token = (await api('POST', '/auth/register', { name: 'Gem', email: 'gem@example.com', password: 'Passw0rdGem1' })).body.token;
   projectId = (await api('POST', '/projects', { name: 'Shop', type: 'ecommerce', rawInput: 'Customers can log in. The site must be secure.' }, token)).body.project._id;
 });
-after(async () => { stub.close(); await stop(); });
+after(async () => { stub.closeAllConnections(); stub.close(); await stop(); });
 
 test('retries invalid output and demotes fabricated evidence', async () => {
   const run = await api('POST', '/analysis', { projectId }, token);
@@ -70,5 +72,15 @@ test('an outage falls back to rules and says so', async () => {
   assert.equal(run.status, 200);
   assert.equal(run.body.meta.mode, 'fallback');
   assert.equal(run.body.meta.model, null);
-  assert.equal(run.body.meta.warnings.length >= 2, true);
+  assert.equal(run.body.meta.warnings.length >= 1, true);
+});
+
+test('a hanging model cannot stall the analysis', async () => {
+  failing = false; hanging = true;
+  await api('PUT', `/projects/${projectId}`, { rawInput: 'Customers can track their orders online.' }, token);
+  const started = Date.now();
+  const run = await api('POST', '/analysis', { projectId }, token);
+  assert.equal(run.status, 200);
+  assert.equal(run.body.meta.mode, 'fallback');
+  assert.ok(Date.now() - started < 8000, `took ${Date.now() - started} ms`);
 });

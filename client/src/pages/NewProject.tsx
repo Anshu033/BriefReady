@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
-import { useFetch } from '../hooks';
+import { useElapsed, useFetch } from '../hooks';
 import { api, errorText } from '../services/api';
 import { Button, Card, Field, Input, PageHead, Select, Textarea } from '../components/ui';
 
@@ -14,6 +14,7 @@ export default function NewProject() {
   const [rawInput, setRawInput] = useState('');
   const [busy, setBusy] = useState<'' | 'save' | 'analyze'>('');
   const navigate = useNavigate();
+  const seconds = useElapsed(busy === 'analyze');
   const template = templates.find((t) => t.type === type);
 
   async function submit(e: FormEvent, analyze: boolean) {
@@ -44,7 +45,7 @@ export default function NewProject() {
               <Button type="submit" busy={busy === 'analyze'} disabled={!!busy}>Start AI analysis</Button>
               <Button variant="outline" busy={busy === 'save'} disabled={!!busy} onClick={(e) => { if (e.currentTarget.form!.reportValidity()) void submit(e, false); }}>Save as draft</Button>
             </div>
-            {busy === 'analyze' && <p role="status" className="text-sm text-muted">Analysing. With live AI this can take up to a minute.</p>}
+            {busy === 'analyze' && <p role="status" className="text-sm text-muted">Analysing… {seconds}s. Usually done within a minute.</p>}
           </form>
         </Card>
         <Card className="h-fit">

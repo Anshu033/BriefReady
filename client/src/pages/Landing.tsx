@@ -45,7 +45,7 @@ export default function Landing() {
   return (
     <div className="landing hero-glow">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <Logo />
+        <Logo big />
         <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'Dashboard' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>Get started</Link></Button></div>
       </header>
       <main className="mx-auto max-w-6xl px-4">

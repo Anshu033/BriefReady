@@ -62,7 +62,22 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
     </DialogPrimitive.Root>
   );
 }
-export const Logo = () => <span className="flex items-center gap-2 font-display text-lg font-bold"><span className="grid size-7 place-items-center rounded-lg border border-violet/40 bg-violet/15 text-sm text-violet">B</span>BriefReady</span>;
+export const Logo = ({ big }: { big?: boolean }) => (
+  <span className={cn('flex items-center gap-2.5 font-serif font-semibold', big ? 'text-3xl sm:text-4xl' : 'text-xl')}>
+    {/* A rough line (vague request) becomes straight lines and a tick (ready brief). */}
+    <svg viewBox="0 0 40 40" className={cn('shrink-0 drop-shadow-md', big ? 'size-14 sm:size-16' : 'size-9')} aria-hidden="true">
+      <defs><linearGradient id="br-mark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#262a4a" /><stop offset="1" stopColor="#5a6cc4" /></linearGradient></defs>
+      <rect width="40" height="40" rx="11" fill="url(#br-mark)" />
+      <g fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <motion.path d="M9 12c3-4 5 4 8 0s5 4 8 0 4 2 6 0" stroke="#f6e3bc" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7 }} />
+        <motion.path d="M9 21h22" stroke="#fffcf5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.5, duration: 0.4 }} />
+        <motion.path d="M9 29h8" stroke="#fffcf5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.8, duration: 0.3 }} />
+        <motion.path d="M22 29l3.5 3.5L32 26" stroke="#7fe0bd" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.1, duration: 0.4 }} />
+      </g>
+    </svg>
+    <span>Brief<em className="font-medium text-violet">Ready</em></span>
+  </span>
+);
 
 /* Cards fade in one after another, sit slightly tilted and straighten on hover. */
 export const Reveal = ({ i = 0, className, children }: { i?: number; className?: string; children: ReactNode }) => (

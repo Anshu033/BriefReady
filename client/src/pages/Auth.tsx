@@ -17,9 +17,15 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
     catch (err) { setError(errorText(err)); setBusy(false); }
   }
   return (
-    <div className="grid min-h-screen place-items-center p-4">
+    <div className="min-h-screen lg:grid lg:grid-cols-[2fr_3fr]">
+      <aside className="flex flex-col justify-between gap-6 border-b border-line bg-sidebar p-8 lg:border-b-0 lg:border-r">
+        <Link to="/"><Logo /></Link>
+        <div><h2 className="max-w-xs text-2xl font-semibold">{register ? 'Every requirement traced to client evidence.' : 'Clarity before the first line of code.'}</h2>
+          <p className="mt-3 max-w-sm text-sm text-muted">Turn unstructured client requests into evidence-backed briefs, dependency maps and risk-checked scopes.</p></div>
+        <p className="text-xs text-muted">BriefReady</p>
+      </aside>
+      <div className="grid place-items-center p-4 py-10">
       <div className="w-full max-w-sm">
-        <Link to="/" className="mb-6 flex justify-center"><Logo /></Link>
         <Card className="p-6">
           <h1 className="mb-4 text-xl font-semibold">{register ? 'Create your account' : 'Welcome back'}</h1>
           <form key={mode} onSubmit={submit} className="space-y-4">
@@ -29,8 +35,9 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
             {error && <p role="alert" className="text-sm text-red">{error}</p>}
             <Button type="submit" busy={busy} className="w-full">{register ? 'Create account' : 'Log in'}</Button>
           </form>
-          <p className="mt-4 text-center text-sm text-muted">{register ? 'Already registered? ' : 'New here? '}<Link className="text-blue" to={register ? '/login' : '/register'} onClick={() => setError('')}>{register ? 'Log in' : 'Create an account'}</Link></p>
+          <p className="mt-4 text-center text-sm text-muted">{register ? 'Already registered? ' : 'New here? '}<Link className="text-violet" to={register ? '/login' : '/register'} onClick={() => setError('')}>{register ? 'Log in' : 'Create an account'}</Link></p>
         </Card>
+      </div>
       </div>
     </div>
   );

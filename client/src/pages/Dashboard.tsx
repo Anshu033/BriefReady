@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Plus, Search } from 'lucide-react';
 import { useFetch } from '../hooks';
@@ -14,6 +14,8 @@ export default function Dashboard() {
   const stats = useFetch<Stats>('/dashboard');
   const [q, setQ] = useState('');
   const [search, setSearch] = useState('');
+  const urlQ = useSearchParams()[0].get('q');
+  useEffect(() => { if (urlQ !== null) setQ(urlQ); }, [urlQ]);
   const [status, setStatus] = useState('');
   const [type, setType] = useState('');
   const [sort, setSort] = useState('updated');
@@ -48,6 +50,7 @@ export default function Dashboard() {
       <Card className="mt-4">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <h2 className="mr-auto font-semibold">{search || status || type ? 'Matching projects' : 'Recent projects'}</h2>
+          <span id="projects" />
           <div className="relative w-full sm:w-64"><Search className="absolute left-3 top-3 size-4 text-muted" /><Input className="pl-9" placeholder="Search projects and requirements" aria-label="Search projects and requirements" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           <Select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} options={[['', 'All statuses'], 'draft', 'analyzed', 'approved']} />
           <Select aria-label="Type" value={type} onChange={(e) => setType(e.target.value)} options={[['', 'All types'], 'website', 'mobile', 'ecommerce', 'ai-ml', 'saas', 'api']} />

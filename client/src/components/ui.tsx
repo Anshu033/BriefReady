@@ -11,7 +11,7 @@ export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
 
 const button = cva('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap', {
   variants: {
-    variant: { primary: 'bg-[#3f63e8] text-white hover:bg-[#3454d1]', outline: 'border border-line bg-surface hover:bg-raised', ghost: 'hover:bg-raised text-muted hover:text-text', danger: 'border border-red/40 text-red hover:bg-red/10' },
+    variant: { primary: 'bg-violet text-bg hover:bg-violet/85', outline: 'border border-line bg-surface hover:bg-raised', ghost: 'hover:bg-raised text-muted hover:text-text', danger: 'border border-red/40 text-red hover:bg-red/10' },
     size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6' },
   },
   defaultVariants: { variant: 'primary', size: 'md' },
@@ -20,7 +20,7 @@ export function Button({ className, variant, size, asChild, busy, children, type
   if (asChild) return <Slot className={cn(button({ variant, size }), className)} {...p}>{children}</Slot>;
   return <button type={type} className={cn(button({ variant, size }), className)} {...p} disabled={p.disabled || busy}>{busy && <Loader2 className="size-4 animate-spin" />}{children}</button>;
 }
-export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('rounded-2xl border border-line bg-surface p-5 shadow-sm shadow-black/5', className)} {...p} />;
+export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('rounded-xl border border-line bg-surface p-5', className)} {...p} />;
 
 const field = 'w-full min-w-0 rounded-lg border border-line bg-bg px-3 text-sm placeholder:text-muted/70';
 export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => <input className={cn(field, 'h-10', className)} {...p} />;
@@ -36,7 +36,7 @@ export const Field = ({ label, hint, children }: { label: string; hint?: string;
 
 const tones = { blue: 'bg-blue/12 text-blue', violet: 'bg-violet/12 text-violet', green: 'bg-green/12 text-green', amber: 'bg-amber/12 text-amber', red: 'bg-red/12 text-red', grey: 'bg-raised text-muted' };
 const toneOf: Record<string, keyof typeof tones> = { confirmed: 'green', approved: 'green', unclear: 'amber', pending: 'amber', missing: 'red', critical: 'red', high: 'amber', medium: 'blue', important: 'amber', low: 'grey', optional: 'grey', suggested: 'violet', analyzed: 'blue', draft: 'grey', analyzing: 'violet' };
-export const Badge = ({ children, tone }: { children: string; tone?: keyof typeof tones }) => <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-medium capitalize', tones[tone ?? toneOf[children.toLowerCase()] ?? 'grey'])}>{children}</span>;
+export const Badge = ({ children, tone }: { children: string; tone?: keyof typeof tones }) => <span className={cn('inline-block rounded-md border border-current/30 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide', tones[tone ?? toneOf[children.toLowerCase()] ?? 'grey'])}>{children}</span>;
 
 export const Skeleton = ({ rows = 3 }: { rows?: number }) => <div className="space-y-3" role="status" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-raised" />)}</div>;
 export const Empty = ({ title, text, action }: { title: string; text: string; action?: ReactNode }) => (
@@ -61,4 +61,4 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
     </DialogPrimitive.Root>
   );
 }
-export const Logo = () => <span className="flex items-center gap-2 font-display text-lg font-bold"><span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-[#3f63e8] to-[#7c4fe0] text-sm text-white">B</span>BriefReady</span>;
+export const Logo = () => <span className="flex items-center gap-2 font-display text-lg font-bold"><span className="grid size-7 place-items-center rounded-lg border border-violet/40 bg-violet/15 text-sm text-violet">B</span>BriefReady</span>;

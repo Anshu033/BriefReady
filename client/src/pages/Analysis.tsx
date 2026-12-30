@@ -26,7 +26,7 @@ function QuestionItem({ q, saved }: { q: Question; saved: () => void }) {
 const Section = ({ title, note, children }: { title: string; note?: string; children: ReactNode }) => <Card className="mt-4"><h2 className="font-semibold">{title}</h2>{note && <p className="mb-3 text-xs text-muted">{note}</p>}<div className="mt-3">{children}</div></Card>;
 
 export default function Analysis() {
-  const { project, requirements, questions, activity, reload } = useProject();
+  const { project, requirements, risks, questions, activity, reload } = useProject();
   const { busy, run } = useAction();
   const audit = useAction();
   const [editing, setEditing] = useState(false);
@@ -35,12 +35,19 @@ export default function Analysis() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const navigate = useNavigate();
   const r = project.readiness;
+  const [filter, setFilter] = useState('all');
+  const tone = { confirmed: 'bg-green/15 text-green', unclear: 'bg-amber/15 text-amber', missing: 'bg-red/15 text-red' };
+  const marks = requirements.filter((x) => x.evidence && project.rawInput.includes(x.evidence));
+  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const parts = marks.length ? project.rawInput.split(new RegExp(`(${marks.map((x) => escape(x.evidence)).sort((a, b) => b.length - a.length).join('|')})`)) : [project.rawInput];
+  const warnings = risks.filter((x) => !x.resolved && (x.severity === 'critical' || x.severity === 'high'));
   const meta = project.analysis;
   const analyze = () => run(() => api.post('/analysis', { projectId: project._id }), 'Analysis complete').then(reload);
   const saveTasks = (tasks: Task[]) => run(() => api.put(`/projects/${project._id}`, { tasks })).then((ok) => { if (ok) reload(); return ok; });
 
   return (
     <>
+      <div className="grid items-start gap-4 xl:grid-cols-[1fr_1.3fr_0.9fr]">
       <Card>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Original request</h2>
           <div className="flex gap-2">
@@ -49,9 +56,33 @@ export default function Analysis() {
             <Button size="sm" variant="danger" aria-label="Delete project" onClick={() => setConfirmDelete(true)}><Trash2 className="size-3.5" /></Button>
           </div>
         </div>
-        <p className="whitespace-pre-wrap break-words text-sm">{project.rawInput}</p>
+        <p className="whitespace-pre-wrap break-words rounded-lg bg-bg p-3 text-sm leading-relaxed">{parts.map((t, i) => { const m = marks.find((x) => x.evidence === t); return m ? <mark key={i} className={cn('rounded px-1', tone[m.status])}>{t}</mark> : t; })}</p>
         {!!project.clarifications.length && <div className="mt-3 border-t border-line pt-3 text-sm"><p className="font-medium">Client clarifications</p>{project.clarifications.map((c) => <p key={c.question} className="text-muted">{c.question} <span className="text-text">{c.answer}</span></p>)}</div>}
       </Card>
+
+      <Card>
+        <h2 className="font-semibold">Extracted requirements</h2>
+        <div className="my-3 flex flex-wrap gap-2">{['all', 'confirmed', 'unclear', 'missing'].map((f) => <Button key={f} size="sm" variant="outline" aria-pressed={filter === f} className={cn('capitalize', filter === f && 'border-violet bg-violet/15 text-violet')} onClick={() => setFilter(f)}>{f} ({requirements.filter((x) => f === 'all' || x.status === f).length})</Button>)}</div>
+        <ul className="max-h-[36rem] space-y-3 overflow-y-auto">{requirements.filter((x) => filter === 'all' || x.status === filter).map((x) => (
+          <li key={x._id} className="rounded-lg border border-line bg-raised/50 p-3 text-sm">
+            <div className="flex justify-between gap-2"><Badge>{x.status}</Badge><span className="text-xs text-muted">{x.category} · {Math.round(x.confidence * 100)}%</span></div>
+            <p className="mt-2 font-medium">{x.title}</p>
+            <p className="text-xs text-muted">{x.status === 'confirmed' ? `Evidence: “${x.evidence}”` : x.reason}</p>
+          </li>))}
+          {!requirements.length && <li className="text-sm text-muted">Start the analysis to extract requirements.</li>}
+        </ul>
+      </Card>
+
+      <Card>
+        <h2 className="font-semibold">AI insights</h2>
+        {r ? <><p className="mt-3 flex justify-between text-sm">Readiness score<span className="text-xl font-semibold text-amber">{r.score}%</span></p>
+          <div className="h-2 rounded-full bg-raised"><div className="h-full rounded-full bg-amber" style={{ width: `${r.score}%` }} /></div>
+          <p className="mt-1 text-xs text-muted">{r.label}</p></> : <p className="text-sm text-muted">No score yet.</p>}
+        {!!warnings.length && <div className="mt-4 rounded-lg border border-red/40 bg-red/5 p-3 text-xs"><p className="font-semibold text-red">Warnings ({warnings.length})</p>{warnings.slice(0, 3).map((w) => <p key={w._id} className="mt-2">{w.title}</p>)}</div>}
+        {!!questions.length && <div className="mt-4 text-xs"><p className="font-semibold text-violet">Client questions to ask next</p><ol className="list-decimal pl-4">{questions.filter((x) => !x.answer).slice(0, 3).map((x) => <li key={x._id} className="mt-2">{x.question}</li>)}</ol></div>}
+        <Button asChild className="mt-4 w-full"><Link to="editor">Open in brief editor</Link></Button>
+      </Card>
+      </div>
 
       {meta && (
         <div role="status" className={cn('mt-4 rounded-xl border p-3 text-sm', meta.mode === 'gemini' && !meta.partialFallback ? 'border-blue/40 bg-blue/5' : 'border-amber/50 bg-amber/10')}>
@@ -79,21 +110,6 @@ export default function Analysis() {
                   <p className="text-xs text-muted">{c.note}</p></li>
               ))}</ul>
             </Card>
-          </div>
-
-          <div className="mt-4 grid gap-4 md:grid-cols-3">
-            {(['confirmed', 'unclear', 'missing'] as const).map((status) => {
-              const list = requirements.filter((x) => x.status === status);
-              return (
-                <Card key={status}><div className="mb-3 flex items-center justify-between"><Badge>{status}</Badge><span className="text-sm text-muted">{list.length}</span></div>
-                  <ul className="space-y-3">{list.map((x) => <li key={x._id} className="text-sm"><p className="font-medium">{x.title}</p>
-                    {status === 'confirmed' && <p className="text-xs text-muted">Evidence: “{x.evidence}” · confidence {Math.round(x.confidence * 100)}%{x.sourceSentence && x.sourceSentence !== x.evidence && <span className="block">Source: {x.sourceSentence}</span>}</p>}
-                    {status !== 'confirmed' && <p className="text-xs text-muted">{x.reason}</p>}</li>)}
-                    {!list.length && <li className="text-sm text-muted">None.</li>}
-                  </ul>
-                </Card>
-              );
-            })}
           </div>
 
           <Section title="Questions for the client" note="Saved answers count as evidence and update the score. Re-analyse to extract requirements from them.">

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root { --bg:#f6f7fb; --surface:#ffffff; --raised:#eef1f8; --line:#e0e4ef; --text:#111833; --muted:#5a6381; --blue:#2f5bea; --violet:#7247e0; --green:#0f7a50; --amber:#96590a; --red:#c52b36; }
-.dark { --bg:#0a0e1a; --surface:#111728; --raised:#1a2238; --line:#252e48; --text:#e8ecf8; --muted:#97a1c0; --blue:#6b8cff; --violet:#a385ff; --green:#3ecf8e; --amber:#f5b545; --red:#ff6b72; }
+:root { --sidebar:#ffffff; --bg:#f6f7fb; --surface:#ffffff; --raised:#eef1f8; --line:#e0e4ef; --text:#111833; --muted:#5a6381; --blue:#2f5bea; --violet:#7247e0; --green:#0f7a50; --amber:#96590a; --red:#c52b36; }
+.dark { --bg:#14171d; --sidebar:#191e29; --surface:#1e2533; --raised:#28314a; --line:#333e58; --text:#f1f3f8; --muted:#a3adc2; --blue:#78a9e8; --violet:#97a6f5; --green:#56c7a0; --amber:#e8b66a; --red:#e47c87; }
 
 @theme inline {
-  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line);
+  --color-sidebar: var(--sidebar); --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line);
   --color-text: var(--text); --color-muted: var(--muted); --color-blue: var(--blue); --color-violet: var(--violet);
   --color-green: var(--green); --color-amber: var(--amber); --color-red: var(--red);
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
+  --font-display: "Inter Variable", sans-serif;
 }
 body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }

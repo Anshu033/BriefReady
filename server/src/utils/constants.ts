@@ -1,0 +1,11 @@
+export const CATEGORIES = ['objective', 'feature', 'functional', 'non-functional', 'page', 'integration', 'deliverable', 'deadline', 'budget', 'responsibility', 'acceptance'] as const;
+export const STATUSES = ['confirmed', 'unclear', 'missing'] as const;
+export const PRIORITIES = ['must', 'should', 'could', 'wont'] as const;
+export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const;
+export const RISK_TYPES = ['scope', 'deadline', 'technical', 'dependency', 'communication'] as const;
+export const QUESTION_PRIORITIES = ['critical', 'important', 'optional'] as const;
+export const RESPONSIBLE = ['client', 'developer', 'unassigned'] as const;
+export const PROJECT_TYPES = ['website', 'mobile', 'ecommerce', 'ai-ml', 'saas', 'api'] as const;
+export type Category = (typeof CATEGORIES)[number];
+export type Severity = (typeof SEVERITIES)[number];
+export type ProjectType = (typeof PROJECT_TYPES)[number];

@@ -1,0 +1,102 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ArrowRight, Quote, GitBranch, Gauge, ListChecks, ShieldAlert, History, MessageCircleQuestion, TrendingUp } from 'lucide-react';
+import { Button, Card, Logo, Badge } from '../components/ui';
+import { ThemeToggle } from '../components/Layout';
+import { useAuth } from '../store';
+
+const OUTPUT = [['Confirmed', 'Website development.'], ['Unclear', 'Modern, quickly.'], ['Missing', 'Pages, features, content, deadline.'], ['Ask next', 'What is the expected launch date?']];
+
+function Demo() {
+  const input = 'Build a modern website quickly.';
+  const [step, setStep] = useState(0);
+  useEffect(() => { const t = setInterval(() => setStep((s) => (s + 1) % (input.length + 70)), 75); return () => clearInterval(t); }, []);
+  const shown = Math.floor(Math.max(0, step - input.length) / 7);
+  return (
+    <Card className="p-6" aria-label="Example brief analysis">
+      <p className="mb-2 text-xs font-semibold tracking-widest text-muted">EXAMPLE ANALYSIS</p>
+      <div className="mb-4 min-h-12 rounded-xl bg-bg p-3 font-mono text-sm">“{input.slice(0, step)}<span className="animate-pulse">|</span>”</div>
+      <div className="space-y-2">
+        {OUTPUT.map(([label, text], i) => (
+          <motion.div key={label} animate={{ opacity: i < shown ? 1 : 0.3, x: i < shown ? 0 : 8 }} className="flex gap-3 rounded-xl border border-line p-3 text-sm">
+            <span className="w-24 shrink-0"><Badge tone={(['green', 'amber', 'red', 'blue'] as const)[i]}>{label}</Badge></span><span>{text}</span>
+          </motion.div>
+        ))}
+      </div>
+    </Card>
+  );
+}
+
+const FEATURES = [
+  [Quote, 'Evidence-linked requirements', 'No quote from the client, no “Confirmed”. Code checks every quote.'],
+  [TrendingUp, 'Scope creep predictor', 'Flags open-ended work and lists the signals behind each score.'],
+  [GitBranch, 'Change impact analyzer', 'See what a changed requirement may affect before you agree to it.'],
+  [MessageCircleQuestion, 'Client questions', 'Critical, important and optional, each with why it matters.'],
+  [Gauge, 'Readiness score', 'A fixed, visible formula from 0 to 100.'],
+  [ListChecks, 'Acceptance criteria', 'Testable suggestions that stay suggestions until you approve them.'],
+  [ShieldAlert, 'Quality auditor', 'Catches unsupported claims, duplicates and contradictions.'],
+  [History, 'Version history', 'Compare and restore without overwriting anything.'],
+] as const;
+
+export default function Landing() {
+  const token = useAuth((s) => s.token);
+  const start = token ? '/app/new' : '/register';
+  return (
+    <div>
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+        <Logo />
+        <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'Dashboard' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>Get started</Link></Button></div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4">
+        <section className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+            <p className="mb-4 text-sm font-medium text-violet">Project Brief Intelligence Platform</p>
+            <h1 className="text-4xl font-bold leading-[1.1] sm:text-5xl">Turn Vague Requests Into Execution-Ready Project Briefs.</h1>
+            <p className="mt-5 max-w-xl text-lg text-muted">Transform unstructured client requirements into clear, traceable and actionable project plans using AI.</p>
+            <div className="mt-8 flex flex-wrap gap-3"><Button asChild size="lg"><Link to={start}>Analyze a Brief <ArrowRight className="size-4" /></Link></Button><Button asChild size="lg" variant="outline"><a href="#features">Explore Features</a></Button></div>
+          </motion.div>
+          <Demo />
+        </section>
+
+        <section className="border-t border-line py-14">
+          <h2 className="text-2xl font-semibold">How it works</h2>
+          <ol className="mt-6 grid gap-4 md:grid-cols-4">
+            {[['Paste the request', 'Use the client’s own words.'], ['Sort what is known', 'Confirmed with evidence, unclear, or missing.'], ['Ask the right questions', 'Answers become evidence and raise readiness.'], ['Approve the brief', 'Edit, version and export it as PDF.']].map(([t, d], i) => (
+              <li key={t} className="border-l-2 border-blue pl-4"><span className="text-sm text-muted">Step {i + 1}</span><h3 className="font-semibold">{t}</h3><p className="text-sm text-muted">{d}</p></li>
+            ))}
+          </ol>
+        </section>
+
+        <section id="features" className="scroll-mt-4 py-14">
+          <h2 className="mb-6 text-2xl font-semibold">Features</h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map(([Icon, title, text]) => <Card key={title}><Icon className="mb-3 size-5 text-blue" /><h3 className="mb-1 font-semibold">{title}</h3><p className="text-sm text-muted">{text}</p></Card>)}
+          </div>
+        </section>
+
+        <section className="py-14">
+          <h2 className="mb-2 text-2xl font-semibold">Example project analysis</h2>
+          <p className="mb-5 text-muted">“Users should be able to register. Add advanced user management.”</p>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card><Badge>confirmed</Badge><p className="mt-3 text-sm">Users should be able to register.</p><p className="mt-2 text-xs text-muted">Evidence quoted from the request.</p></Card>
+            <Card><Badge tone="red">Scope creep risk</Badge><p className="mt-3 text-sm">“Advanced user management” leaves roles, permissions, sign-in method and admin controls undefined.</p></Card>
+            <Card><Badge tone="blue">Ask next</Badge><p className="mt-3 text-sm">Which user roles exist, and what may each one do?</p><p className="mt-2 text-xs text-muted">Roles shape the data model and every screen.</p></Card>
+          </div>
+        </section>
+
+        <section className="border-t border-line py-10">
+          <h2 className="mb-4 text-lg font-semibold">Built with</h2>
+          <ul className="flex flex-wrap gap-2 text-sm text-muted">{['React + TypeScript', 'Node + Express', 'MongoDB', 'Google Gemini', 'LangGraph.js', 'Zod validation', 'React Flow', 'PDFKit'].map((t) => <li key={t} className="rounded-full border border-line px-3 py-1">{t}</li>)}</ul>
+        </section>
+
+        <section className="my-10 rounded-2xl border border-line bg-surface p-8 text-center">
+          <h2 className="text-2xl font-semibold">Stop guessing what the client means.</h2>
+          <p className="my-3 text-muted">Find out what needs clarifying before development begins.</p>
+          <Button asChild size="lg"><Link to={start}>Analyze a Brief</Link></Button>
+        </section>
+      </main>
+      <footer className="border-t border-line py-8 text-center text-sm text-muted">BriefReady · Gagan Singh Thakur, Ashish Anand, Anshu Raj</footer>
+    </div>
+  );
+}

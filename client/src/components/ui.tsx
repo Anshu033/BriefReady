@@ -1,0 +1,64 @@
+/* Small shadcn-style primitives: cva variants + tailwind-merge, with Radix for the dialog. */
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import { Slot } from '@radix-ui/react-slot';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
+import { Loader2, X, Inbox } from 'lucide-react';
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
+
+export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
+
+const button = cva('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap', {
+  variants: {
+    variant: { primary: 'bg-[#3f63e8] text-white hover:bg-[#3454d1]', outline: 'border border-line bg-surface hover:bg-raised', ghost: 'hover:bg-raised text-muted hover:text-text', danger: 'border border-red/40 text-red hover:bg-red/10' },
+    size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6' },
+  },
+  defaultVariants: { variant: 'primary', size: 'md' },
+});
+export function Button({ className, variant, size, asChild, busy, children, type = 'button', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<typeof button> & { asChild?: boolean; busy?: boolean }) {
+  if (asChild) return <Slot className={cn(button({ variant, size }), className)} {...p}>{children}</Slot>;
+  return <button type={type} className={cn(button({ variant, size }), className)} {...p} disabled={p.disabled || busy}>{busy && <Loader2 className="size-4 animate-spin" />}{children}</button>;
+}
+export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('rounded-2xl border border-line bg-surface p-5 shadow-sm shadow-black/5', className)} {...p} />;
+
+const field = 'w-full min-w-0 rounded-lg border border-line bg-bg px-3 text-sm placeholder:text-muted/70';
+export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => <input className={cn(field, 'h-10', className)} {...p} />;
+export const Textarea = ({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea className={cn(field, 'py-2 leading-relaxed', className)} {...p} />;
+export const Select = ({ className, options, ...p }: SelectHTMLAttributes<HTMLSelectElement> & { options: (string | [string, string])[] }) => (
+  <select className={cn(field, 'h-10 w-auto capitalize', className)} {...p}>
+    {options.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return <option key={v} value={v}>{l}</option>; })}
+  </select>
+);
+export const Field = ({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) => (
+  <label className="block space-y-1.5"><span className="text-sm font-medium">{label}</span>{children}{hint && <span className="block text-xs text-muted">{hint}</span>}</label>
+);
+
+const tones = { blue: 'bg-blue/12 text-blue', violet: 'bg-violet/12 text-violet', green: 'bg-green/12 text-green', amber: 'bg-amber/12 text-amber', red: 'bg-red/12 text-red', grey: 'bg-raised text-muted' };
+const toneOf: Record<string, keyof typeof tones> = { confirmed: 'green', approved: 'green', unclear: 'amber', pending: 'amber', missing: 'red', critical: 'red', high: 'amber', medium: 'blue', important: 'amber', low: 'grey', optional: 'grey', suggested: 'violet', analyzed: 'blue', draft: 'grey', analyzing: 'violet' };
+export const Badge = ({ children, tone }: { children: string; tone?: keyof typeof tones }) => <span className={cn('inline-block rounded-full px-2 py-0.5 text-xs font-medium capitalize', tones[tone ?? toneOf[children.toLowerCase()] ?? 'grey'])}>{children}</span>;
+
+export const Skeleton = ({ rows = 3 }: { rows?: number }) => <div className="space-y-3" role="status" aria-label="Loading">{Array.from({ length: rows }, (_, i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-raised" />)}</div>;
+export const Empty = ({ title, text, action }: { title: string; text: string; action?: ReactNode }) => (
+  <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line p-8 text-center"><Inbox className="size-8 text-muted" /><h3 className="font-semibold">{title}</h3><p className="max-w-md text-sm text-muted">{text}</p>{action}</div>
+);
+export const ErrorState = ({ message, retry }: { message: string; retry: () => void }) => (
+  <div role="alert" className="rounded-2xl border border-red/40 bg-red/5 p-6 text-center"><p className="mb-3 text-sm">{message}</p><Button variant="outline" onClick={retry}>Try again</Button></div>
+);
+export const PageHead = ({ title, text, children }: { title: string; text?: string; children?: ReactNode }) => (
+  <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h1 className="text-2xl font-semibold">{title}</h1>{text && <p className="mt-1 text-sm text-muted">{text}</p>}</div><div className="flex flex-wrap gap-2">{children}</div></div>
+);
+export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  return (
+    <DialogPrimitive.Root open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        <DialogPrimitive.Content aria-describedby={undefined} className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[min(34rem,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-line bg-surface p-6">
+          <div className="mb-4 flex items-center justify-between"><DialogPrimitive.Title className="font-display text-lg font-semibold">{title}</DialogPrimitive.Title><DialogPrimitive.Close aria-label="Close" className="text-muted hover:text-text"><X className="size-5" /></DialogPrimitive.Close></div>
+          {children}
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+}
+export const Logo = () => <span className="flex items-center gap-2 font-display text-lg font-bold"><span className="grid size-7 place-items-center rounded-lg bg-gradient-to-br from-[#3f63e8] to-[#7c4fe0] text-sm text-white">B</span>BriefReady</span>;

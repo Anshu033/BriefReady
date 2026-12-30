@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root { --bg:#f6f7fb; --surface:#ffffff; --raised:#eef1f8; --line:#e0e4ef; --text:#111833; --muted:#5a6381; --blue:#2f5bea; --violet:#7247e0; --green:#0f7a50; --amber:#96590a; --red:#c52b36; }
+.dark { --bg:#0a0e1a; --surface:#111728; --raised:#1a2238; --line:#252e48; --text:#e8ecf8; --muted:#97a1c0; --blue:#6b8cff; --violet:#a385ff; --green:#3ecf8e; --amber:#f5b545; --red:#ff6b72; }
+
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised); --color-line: var(--line);
+  --color-text: var(--text); --color-muted: var(--muted); --color-blue: var(--blue); --color-violet: var(--violet);
+  --color-green: var(--green); --color-amber: var(--amber); --color-red: var(--red);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.015em; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+button:not(:disabled) { cursor: pointer; }
+.react-flow { --xy-background-color: var(--surface); --xy-node-background-color: var(--raised); --xy-node-color: var(--text); --xy-edge-stroke: var(--muted); --xy-controls-button-background-color: var(--raised); --xy-controls-button-color: var(--text); --xy-attribution-background-color: transparent; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

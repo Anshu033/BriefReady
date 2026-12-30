@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Plus, Search } from 'lucide-react';
 import { useFetch } from '../hooks';
-import { Badge, Button, Card, Empty, ErrorState, Input, PageHead, Select, Skeleton } from '../components/ui';
+import { Badge, Button, Card, Empty, ErrorState, Input, PageHead, Reveal, Select, Skeleton } from '../components/ui';
 
 interface Stats { totalProjects: number; completedAnalyses: number; averageReadiness: number | null; criticalRisks: number; projectStatus: { _id: string; count: number }[]; requirementDistribution: { _id: string; count: number }[]; activity: { _id: string; action: string; projectName: string; createdAt: string }[] }
 interface List { projects: { _id: string; name: string; type: string; status: string; updatedAt: string; readiness?: { score: number; label: string } }[]; requirementMatches: { _id: string; title: string; status: string; project: string }[] }
@@ -30,7 +30,7 @@ export default function Dashboard() {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {([['Total projects', s.totalProjects], ['Completed analyses', s.completedAnalyses], ['Average readiness', s.averageReadiness ?? '—'], ['Open critical risks', s.criticalRisks]] as const).map(([label, value], i) => (
-              <Card key={label} className={`border-t-4 p-4 ${['border-t-violet', 'border-t-green', 'border-t-amber', 'border-t-red'][i]}`}><p className="text-xs text-muted">{label}</p><p className={`mt-1 font-display text-3xl font-semibold ${i === 3 && value ? 'text-red' : ''}`}>{value}</p></Card>
+              <Reveal key={label} i={i}><Card className={`border-t-4 p-4 ${['border-t-violet', 'border-t-green', 'border-t-amber', 'border-t-red'][i]}`}><p className="text-xs text-muted">{label}</p><p className={`mt-1 font-display text-3xl font-semibold ${i === 3 && value ? 'text-red' : ''}`}>{value}</p></Card></Reveal>
             ))}
           </div>
           {s.totalProjects > 0 && (

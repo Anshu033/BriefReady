@@ -1,4 +1,5 @@
 /* Small shadcn-style primitives: cva variants + tailwind-merge, with Radix for the dialog. */
+import { motion } from 'framer-motion';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Slot } from '@radix-ui/react-slot';
 import { cva, type VariantProps } from 'class-variance-authority';
@@ -62,3 +63,10 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   );
 }
 export const Logo = () => <span className="flex items-center gap-2 font-display text-lg font-bold"><span className="grid size-7 place-items-center rounded-lg border border-violet/40 bg-violet/15 text-sm text-violet">B</span>BriefReady</span>;
+
+/* Cards fade in one after another, sit slightly tilted and straighten on hover. */
+export const Reveal = ({ i = 0, className, children }: { i?: number; className?: string; children: ReactNode }) => (
+  <motion.div className={className} initial={{ opacity: 0.25, x: 14 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ delay: (i % 4) * 0.18, duration: 0.45 }}>
+    <div className={cn('tilt h-full [&>*]:h-full', i % 2 && 'tilt-left')}>{children}</div>
+  </motion.div>
+);

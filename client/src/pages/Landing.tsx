@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Quote, GitBranch, Gauge, ListChecks, ShieldAlert, History, MessageCircleQuestion, TrendingUp } from 'lucide-react';
-import { Button, Card, Logo, Badge } from '../components/ui';
+import { Button, Card, Logo, Badge, Reveal } from '../components/ui';
 import { ThemeToggle } from '../components/Layout';
 import { useAuth } from '../store';
 
@@ -63,7 +63,7 @@ export default function Landing() {
           <h2 className="text-2xl font-semibold">How it works</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-4">
             {[['Paste the request', 'Use the client’s own words.'], ['Sort what is known', 'Confirmed with evidence, unclear, or missing.'], ['Ask the right questions', 'Answers become evidence and raise readiness.'], ['Approve the brief', 'Edit, version and export it as PDF.']].map(([t, d], i) => (
-              <li key={t} className="rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-1 hover:shadow-lg"><span className="text-sm text-muted">Step {i + 1}</span><h3 className="font-semibold">{t}</h3><p className="text-sm text-muted">{d}</p></li>
+              <li key={t}><Reveal i={i} className="h-full"><div className="rounded-2xl border border-line bg-surface p-5"><span className="text-sm text-muted">Step {i + 1}</span><h3 className="font-semibold">{t}</h3><p className="text-sm text-muted">{d}</p></div></Reveal></li>
             ))}
           </ol>
         </section>
@@ -71,7 +71,7 @@ export default function Landing() {
         <section id="features" className="scroll-mt-4 py-14">
           <h2 className="mb-6 text-2xl font-semibold">Features</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(([Icon, title, text], i) => <Card key={title} className={`group transition hover:-translate-y-1 hover:border-violet/50 ${i < 2 ? 'lg:col-span-2 bg-gradient-to-br from-surface to-violet/10' : ''}`}><span className="mb-4 grid size-11 place-items-center rounded-xl bg-violet/10 text-violet transition group-hover:bg-violet group-hover:text-bg"><Icon className="size-5" /></span><h3 className="mb-1 font-semibold">{title}</h3><p className="text-sm text-muted">{text}</p></Card>)}
+            {FEATURES.map(([Icon, title, text], i) => <Reveal key={title} i={i} className={i < 2 ? 'lg:col-span-2' : ''}><Card className={`group hover:border-violet/50 ${i < 2 ? 'bg-gradient-to-br from-surface to-violet/10' : ''}`}><span className="mb-4 grid size-11 place-items-center rounded-xl bg-violet/10 text-violet transition group-hover:bg-violet group-hover:text-bg"><Icon className="size-5" /></span><h3 className="mb-1 font-semibold">{title}</h3><p className="text-sm text-muted">{text}</p></Card></Reveal>)}
           </div>
         </section>
 
@@ -79,9 +79,9 @@ export default function Landing() {
           <h2 className="mb-2 text-2xl font-semibold">Example project analysis</h2>
           <p className="mb-5 text-muted">“Users should be able to register. Add advanced user management.”</p>
           <div className="grid gap-4 md:grid-cols-3">
-            <Card><Badge>confirmed</Badge><p className="mt-3 text-sm">Users should be able to register.</p><p className="mt-2 text-xs text-muted">Evidence quoted from the request.</p></Card>
-            <Card><Badge tone="red">Scope creep risk</Badge><p className="mt-3 text-sm">“Advanced user management” leaves roles, permissions, sign-in method and admin controls undefined.</p></Card>
-            <Card><Badge tone="blue">Ask next</Badge><p className="mt-3 text-sm">Which user roles exist, and what may each one do?</p><p className="mt-2 text-xs text-muted">Roles shape the data model and every screen.</p></Card>
+            <Reveal i={0}><Card><Badge>confirmed</Badge><p className="mt-3 text-sm">Users should be able to register.</p><p className="mt-2 text-xs text-muted">Evidence quoted from the request.</p></Card></Reveal>
+            <Reveal i={1}><Card><Badge tone="red">Scope creep risk</Badge><p className="mt-3 text-sm">“Advanced user management” leaves roles, permissions, sign-in method and admin controls undefined.</p></Card></Reveal>
+            <Reveal i={2}><Card><Badge tone="blue">Ask next</Badge><p className="mt-3 text-sm">Which user roles exist, and what may each one do?</p><p className="mt-2 text-xs text-muted">Roles shape the data model and every screen.</p></Card></Reveal>
           </div>
         </section>
 

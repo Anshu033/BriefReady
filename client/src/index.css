@@ -20,3 +20,6 @@ button:not(:disabled) { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
 .hero-glow { background: radial-gradient(40rem 26rem at 85% 8%, color-mix(in srgb, var(--violet) 18%, transparent), transparent 70%), radial-gradient(32rem 22rem at 0% 35%, color-mix(in srgb, var(--amber) 13%, transparent), transparent 70%); }
 .landing h2 { font-family: var(--font-serif); font-size: 2rem; }
+.tilt { rotate: 1.2deg; transition: rotate 0.35s, translate 0.35s, filter 0.35s; }
+.tilt-left { rotate: -1.2deg; }
+.tilt:hover { rotate: 0deg; translate: 0 -5px; filter: drop-shadow(0 14px 18px rgb(71 86 158 / 0.18)); }

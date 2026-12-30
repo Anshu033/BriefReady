@@ -5,6 +5,8 @@ import { Toaster } from 'sonner';
 import { MotionConfig } from 'framer-motion';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/fraunces/wght.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
 import './index.css';
 import { useAuth, useTheme } from './store';
 import { Button, Skeleton } from './components/ui';

@@ -43,7 +43,7 @@ export default function Landing() {
   const token = useAuth((s) => s.token);
   const start = token ? '/app/new' : '/register';
   return (
-    <div>
+    <div className="landing hero-glow">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
         <Logo />
         <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'Dashboard' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>Get started</Link></Button></div>
@@ -52,18 +52,18 @@ export default function Landing() {
         <section className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
             <p className="mb-4 text-sm font-medium text-violet">Project Brief Intelligence Platform</p>
-            <h1 className="text-4xl font-bold leading-[1.1] sm:text-5xl">Turn Vague Requests Into Execution-Ready Project Briefs.</h1>
+            <h1 className="font-serif text-5xl font-semibold leading-[1.08] sm:text-6xl">Turn vague requests into <em className="bg-gradient-to-r from-violet via-blue to-green bg-clip-text pr-1 font-medium text-transparent">execution-ready</em> project briefs.</h1>
             <p className="mt-5 max-w-xl text-lg text-muted">Transform unstructured client requirements into clear, traceable and actionable project plans using AI.</p>
             <div className="mt-8 flex flex-wrap gap-3"><Button asChild size="lg"><Link to={start}>Analyze a Brief <ArrowRight className="size-4" /></Link></Button><Button asChild size="lg" variant="outline"><a href="#features">Explore Features</a></Button></div>
           </motion.div>
-          <Demo />
+          <div className="transition-transform duration-500 lg:rotate-2 lg:hover:rotate-0 [&>div]:shadow-2xl [&>div]:shadow-violet/20"><Demo /></div>
         </section>
 
         <section className="border-t border-line py-14">
           <h2 className="text-2xl font-semibold">How it works</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-4">
             {[['Paste the request', 'Use the client’s own words.'], ['Sort what is known', 'Confirmed with evidence, unclear, or missing.'], ['Ask the right questions', 'Answers become evidence and raise readiness.'], ['Approve the brief', 'Edit, version and export it as PDF.']].map(([t, d], i) => (
-              <li key={t} className="border-l-2 border-blue pl-4"><span className="text-sm text-muted">Step {i + 1}</span><h3 className="font-semibold">{t}</h3><p className="text-sm text-muted">{d}</p></li>
+              <li key={t} className="rounded-2xl border border-line bg-surface p-5 transition hover:-translate-y-1 hover:shadow-lg"><span className="text-sm text-muted">Step {i + 1}</span><h3 className="font-semibold">{t}</h3><p className="text-sm text-muted">{d}</p></li>
             ))}
           </ol>
         </section>
@@ -71,7 +71,7 @@ export default function Landing() {
         <section id="features" className="scroll-mt-4 py-14">
           <h2 className="mb-6 text-2xl font-semibold">Features</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(([Icon, title, text]) => <Card key={title}><Icon className="mb-3 size-5 text-blue" /><h3 className="mb-1 font-semibold">{title}</h3><p className="text-sm text-muted">{text}</p></Card>)}
+            {FEATURES.map(([Icon, title, text], i) => <Card key={title} className={`group transition hover:-translate-y-1 hover:border-violet/50 ${i < 2 ? 'lg:col-span-2 bg-gradient-to-br from-surface to-violet/10' : ''}`}><span className="mb-4 grid size-11 place-items-center rounded-xl bg-violet/10 text-violet transition group-hover:bg-violet group-hover:text-bg"><Icon className="size-5" /></span><h3 className="mb-1 font-semibold">{title}</h3><p className="text-sm text-muted">{text}</p></Card>)}
           </div>
         </section>
 
@@ -90,7 +90,7 @@ export default function Landing() {
           <ul className="flex flex-wrap gap-2 text-sm text-muted">{['React + TypeScript', 'Node + Express', 'MongoDB', 'Google Gemini', 'LangGraph.js', 'Zod validation', 'React Flow', 'PDFKit'].map((t) => <li key={t} className="rounded-full border border-line px-3 py-1">{t}</li>)}</ul>
         </section>
 
-        <section className="my-10 rounded-2xl border border-line bg-surface p-8 text-center">
+        <section className="my-10 rounded-3xl bg-gradient-to-br from-[#262a4a] to-[#47569e] p-12 text-center text-white [&_p]:text-white/80 [&_a]:bg-[#fffcf5] [&_a]:text-[#262a4a]">
           <h2 className="text-2xl font-semibold">Stop guessing what the client means.</h2>
           <p className="my-3 text-muted">Find out what needs clarifying before development begins.</p>
           <Button asChild size="lg"><Link to={start}>Analyze a Brief</Link></Button>

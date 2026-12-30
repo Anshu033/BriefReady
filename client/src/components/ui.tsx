@@ -62,6 +62,12 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
     </DialogPrimitive.Root>
   );
 }
+/* Each line draws in turn, holds, fades and starts again. */
+const draw = (start: number) => ({
+  initial: { pathLength: 0 },
+  animate: { pathLength: [0, 0, 1, 1, 1], opacity: [0, 1, 1, 1, 0] },
+  transition: { duration: 3.2, times: [0, start, start + 0.2, 0.92, 1], repeat: Infinity },
+});
 export const Logo = ({ big }: { big?: boolean }) => (
   <span className={cn('flex items-center gap-2.5 font-serif font-semibold', big ? 'text-3xl sm:text-4xl' : 'text-xl')}>
     {/* A rough line (vague request) becomes straight lines and a tick (ready brief). */}
@@ -69,10 +75,10 @@ export const Logo = ({ big }: { big?: boolean }) => (
       <defs><linearGradient id="br-mark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#262a4a" /><stop offset="1" stopColor="#5a6cc4" /></linearGradient></defs>
       <rect width="40" height="40" rx="11" fill="url(#br-mark)" />
       <g fill="none" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        <motion.path d="M9 12c3-4 5 4 8 0s5 4 8 0 4 2 6 0" stroke="#f6e3bc" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.7 }} />
-        <motion.path d="M9 21h22" stroke="#fffcf5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.5, duration: 0.4 }} />
-        <motion.path d="M9 29h8" stroke="#fffcf5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.8, duration: 0.3 }} />
-        <motion.path d="M22 29l3.5 3.5L32 26" stroke="#7fe0bd" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.1, duration: 0.4 }} />
+        <motion.path d="M9 12c3-4 5 4 8 0s5 4 8 0 4 2 6 0" stroke="#f6e3bc" {...draw(0.02)} />
+        <motion.path d="M9 21h22" stroke="#fffcf5" {...draw(0.2)} />
+        <motion.path d="M9 29h8" stroke="#fffcf5" {...draw(0.32)} />
+        <motion.path d="M22 29l3.5 3.5L32 26" stroke="#7fe0bd" {...draw(0.45)} />
       </g>
     </svg>
     <span>Brief<em className="font-medium text-violet">Ready</em></span>

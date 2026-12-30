@@ -1,92 +1,84 @@
-# BriefReady
+<div align="center">
 
-Turn vague client requests into execution-ready project briefs.
+# 📋 BriefReady
 
-## Problem
-"Build a modern website quickly." A request like this hides unclear words, missing pages, no deadline, no owners and no definition of done. Guessing fills the gaps and causes rework and scope creep.
+### Turn vague requests into **execution-ready** project briefs.
 
-## Solution
-BriefReady sorts a request into **Confirmed** (stated, with a verified quote), **Unclear** (vague) and **Missing**, turns the gaps into client questions, and produces an editable, versioned brief a person approves.
+*Project Brief Intelligence Platform: clear, traceable and actionable project plans from unstructured client requirements.*
 
-The core rule: **no quote, no "Confirmed"**. Code checks every quote against the client's text and recorded answers.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-47569e?style=for-the-badge&logo=vercel&logoColor=white)](https://brief-ready-virid.vercel.app)
 
-## Features
-- Accounts with bcrypt and revocable JWT sessions; every record is scoped to its owner
-- Multi-stage LangGraph pipeline, Gemini structured output and function calling, Zod validation, retries
-- Clearly labelled **demo mode** (deterministic rules, no AI call) when there is no key
-- Evidence-linked requirements, ambiguity flags, client questions
-- Readiness score (fixed formula), scope creep indicator with its signals
-- Acceptance criteria (suggested until approved), dependency graph, change impact
-- Brief editor with approvals, copy and PDF; version compare and restore
-- Quality audit, MoSCoW priorities, task assignment, templates, search, activity log, dark/light themes
+![React](https://img.shields.io/badge/React-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47a248?logo=mongodb&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google_Gemini-8e75b2?logo=googlegemini&logoColor=white)
 
-## Stack
-React 19, TypeScript, Vite, Tailwind CSS 4, shadcn-style components on Radix, Framer Motion, React Router, Zustand, Axios, React Flow, Recharts · Node 22, Express 5, Mongoose, Zod, PDFKit · MongoDB · Gemini via `@google/genai`, LangGraph.js · Redis (optional) · Docker, GitHub Actions
+</div>
 
-## Architecture
-```
-React (Vercel) ──REST + JWT──> Express (Render) ──> MongoDB Atlas
-                                   │   └──> Redis (optional AI cache)
-                                   └──> LangGraph pipeline ──> Gemini  (or rule engine)
-normalize → extract → verify evidence → ambiguity → missing → risks, questions, criteria → scope creep → quality gate
-```
-The brief is assembled by code from verified data, so the model cannot add claims to it directly.
+---
 
-**Readiness weights:** clarity 20, features 20, deadline 15, deliverables 15, responsibility 10, acceptance criteria 10, technical 10.
-0-39 Not Ready · 40-59 Needs Clarification · 60-79 Almost Ready · 80-100 Execution Ready.
+## 🤔 The problem
 
-## Install and run
-Needs Node 22+ and MongoDB (local or Atlas).
-```bash
-npm install
-cp server/.env.example server/.env   # set MONGODB_URI and JWT_SECRET
-npm run dev                          # API :5000, web :5173
-```
-Run one side only: `npm run dev -w server` (backend) or `npm run dev -w client` (frontend).
+> *“Build a modern website quickly.”*
 
-## Environment variables
-| Name | Where | Notes |
+| Status | Finding |
+|---|---|
+| ✅ **Confirmed** | Website development |
+| 🟡 **Unclear** | “Modern”, “quickly” |
+| 🔴 **Missing** | Pages, features, content, deadline |
+| 🔵 **Ask next** | What is the expected launch date? |
+
+## ✨ Features
+
+| | Feature | What it does |
 |---|---|---|
-| MONGODB_URI | server | Atlas or local connection string |
-| JWT_SECRET | server | 32+ characters, required in production |
-| CLIENT_ORIGIN | server | CORS allow list |
-| GEMINI_API_KEY | server | Empty means demo mode |
-| GEMINI_MODEL | server | Default `gemini-3.8-flash` |
-| REDIS_URL | server | Optional |
-| VITE_API_URL | client | API URL ending in `/api` for production |
+| 🔗 | **Evidence-linked requirements** | No client quote, no “Confirmed”. Code checks every quote. |
+| 📈 | **Scope creep predictor** | Flags open-ended work and lists the signals behind each score. |
+| 🌿 | **Change impact analyzer** | Shows what a changed requirement may affect. |
+| 💬 | **Client questions** | Critical, important and optional, each with why it matters. |
+| 🎯 | **Readiness score** | A fixed, visible formula from 0 to 100. |
+| ☑️ | **Acceptance criteria** | Testable suggestions that wait for your approval. |
+| 🛡️ | **Quality auditor** | Catches unsupported claims, duplicates and contradictions. |
+| 🕓 | **Version history** | Compare and restore without overwriting. |
 
-## Test and build
-```bash
-npm run typecheck
-npm test          # needs MongoDB; uses throwaway briefready_test_* databases
-npm run build
+## ⚙️ How it works
+
+```mermaid
+flowchart LR
+    A[Paste the request] --> B[Sort what is known]
+    B --> C[Ask the right questions]
+    C -->|Answers become evidence| B
+    C --> D[Approve and export PDF]
 ```
-`tests-e2e/smoke.py` is a Python Playwright browser run against `vite preview` (port 4173) and the API without a Gemini key.
 
-## Docs
-[API](docs/API.md) · [Deployment](docs/DEPLOYMENT.md)
+## 🆚 Why not just ask a chatbot?
 
-## Screenshots
-| | |
+| General AI chat | BriefReady |
 |---|---|
-| ![Landing](docs/screenshots/landing.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-| ![Analysis](docs/screenshots/analysis.png) | ![Brief](docs/screenshots/brief-editor.png) |
-| ![Dependencies](docs/screenshots/dependencies.png) | ![Risks](docs/screenshots/risks.png) |
+| Proof depends on your prompt | Every “Confirmed” item is checked against the client’s words |
+| Gaps can get filled with assumptions | Gaps are marked **Missing** and turned into questions |
+| No fixed readiness score | Visible 0–100 readiness formula |
+| Changes live in a long chat thread | Version history you can compare and restore |
 
-## Limitations
-- The Gemini path has been tested against a local stub only, not the live API.
-- Demo mode is keyword rules; it is English-only and much shallower than a language model.
-- A verified quote proves the words exist, not that the title interprets them correctly. Review before approving.
-- Collaboration is task assignment by name; there are no shared team accounts.
-- No email verification or password reset. The token is kept in localStorage.
-- Analysis runs inside the request; there is no job queue.
+## 🧰 Tech stack
 
-## Future scope
-Shared workspaces, job queue with live progress, document upload, multilingual input, deeper scope analysis.
+**Frontend:** React, TypeScript, React Flow  
+**Backend:** Node.js, Express, MongoDB  
+**AI:** Google Gemini, LangGraph.js  
+**Validation and export:** Zod, PDFKit
 
-## Team
-| Member | Role |
-|---|---|
-| Gagan Singh Thakur | Full-stack and AI integration lead: architecture, APIs, AI workflows, integration |
-| Ashish Anand | Frontend and UI/UX: dashboard, responsive interfaces, brief editor |
-| Anshu Raj | Database, QA and product analysis: MongoDB design, API testing, validation |
+## 👥 Team
+
+**Anshu Raj** · **Gagan Singh Thakur** · **Ashish Anand**
+
+---
+
+<div align="center">
+
+**Stop guessing what the client means.**
+
+[Try BriefReady →](https://brief-ready-virid.vercel.app)
+
+</div>

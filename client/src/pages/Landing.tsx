@@ -49,7 +49,7 @@ export default function Landing() {
         <nav className="flex gap-7 text-sm font-medium text-muted max-lg:hidden" aria-label="Page sections">
           {[['Why BriefReady', 'why'], ['How it works', 'how'], ['Features', 'features'], ['Live example', 'example']].map(([label, id]) => <a key={id} href={`#${id}`} className="border-b-2 border-transparent py-1 hover:border-violet hover:text-violet">{label}</a>)}
         </nav>
-        <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'My projects' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>Try it free</Link></Button></div>
+        <div className="flex items-center gap-2"><ThemeToggle /><Button asChild variant="ghost" size="sm"><Link to={token ? '/app' : '/login'}>{token ? 'My projects' : 'Log in'}</Link></Button><Button asChild size="sm" className="max-sm:hidden"><Link to={start}>{token ? 'New analysis' : 'Sign up'}</Link></Button></div>
       </header>
       <main className="mx-auto max-w-6xl px-4">
         <section className="grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20">

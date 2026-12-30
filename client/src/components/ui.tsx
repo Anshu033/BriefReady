@@ -9,9 +9,9 @@ import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNo
 
 export const cn = (...c: ClassValue[]) => twMerge(clsx(c));
 
-const button = cva('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap', {
+const button = cva('inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all enabled:active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap', {
   variants: {
-    variant: { primary: 'bg-violet text-bg hover:bg-violet/85', outline: 'border border-line bg-surface hover:bg-raised', ghost: 'hover:bg-raised text-muted hover:text-text', danger: 'border border-red/40 text-red hover:bg-red/10' },
+    variant: { primary: 'bg-violet text-bg shadow-md shadow-violet/20 hover:bg-violet/90 hover:shadow-lg', outline: 'border border-line bg-surface hover:bg-raised', ghost: 'hover:bg-raised text-muted hover:text-text', danger: 'border border-red/40 text-red hover:bg-red/10' },
     size: { sm: 'h-8 px-3 text-sm', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6' },
   },
   defaultVariants: { variant: 'primary', size: 'md' },
@@ -20,7 +20,7 @@ export function Button({ className, variant, size, asChild, busy, children, type
   if (asChild) return <Slot className={cn(button({ variant, size }), className)} {...p}>{children}</Slot>;
   return <button type={type} className={cn(button({ variant, size }), className)} {...p} disabled={p.disabled || busy}>{busy && <Loader2 className="size-4 animate-spin" />}{children}</button>;
 }
-export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('rounded-xl border border-line bg-surface p-5', className)} {...p} />;
+export const Card = ({ className, ...p }: HTMLAttributes<HTMLDivElement>) => <div className={cn('rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(60_45_20/0.06),0_8px_24px_-12px_rgb(60_45_20/0.18)]', className)} {...p} />;
 
 const field = 'w-full min-w-0 rounded-lg border border-line bg-bg px-3 text-sm placeholder:text-muted/70';
 export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement>) => <input className={cn(field, 'h-10', className)} {...p} />;

@@ -133,7 +133,7 @@ export default function Analysis() {
 
           <Section title="Tasks and responsibilities" note="Assign work to people by name. They do not need accounts.">
             <ul className="mb-3 space-y-2">{project.tasks.map((t, i) => (
-              <li key={t._id} className="flex items-center gap-3 text-sm"><input type="checkbox" className="size-4 accent-[#3f63e8]" checked={t.done} aria-label={`Done: ${t.title}`} onChange={() => saveTasks(project.tasks.map((x, j) => j === i ? { ...x, done: !x.done } : x))} />
+              <li key={t._id} className="flex items-center gap-3 text-sm"><input type="checkbox" className="size-4 accent-violet" checked={t.done} aria-label={`Done: ${t.title}`} onChange={() => saveTasks(project.tasks.map((x, j) => j === i ? { ...x, done: !x.done } : x))} />
                 <span className={cn('flex-1', t.done && 'text-muted line-through')}>{t.title}</span><span className="text-muted">{[t.assignee, t.role].filter(Boolean).join(' · ') || 'Unassigned'}</span>
                 <Button size="sm" variant="ghost" aria-label={`Delete task ${t.title}`} onClick={() => saveTasks(project.tasks.filter((_, j) => j !== i))}><Trash2 className="size-3.5" /></Button></li>
             ))}</ul>

@@ -30,7 +30,7 @@ export default function Dashboard() {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {([['Total projects', s.totalProjects], ['Completed analyses', s.completedAnalyses], ['Average readiness', s.averageReadiness ?? '—'], ['Open critical risks', s.criticalRisks]] as const).map(([label, value], i) => (
-              <Card key={label} className="p-4"><p className="text-xs text-muted">{label}</p><p className={`mt-1 font-display text-3xl font-semibold ${i === 3 && value ? 'text-red' : ''}`}>{value}</p></Card>
+              <Card key={label} className={`border-t-4 p-4 ${['border-t-violet', 'border-t-green', 'border-t-amber', 'border-t-red'][i]}`}><p className="text-xs text-muted">{label}</p><p className={`mt-1 font-display text-3xl font-semibold ${i === 3 && value ? 'text-red' : ''}`}>{value}</p></Card>
             ))}
           </div>
           {s.totalProjects > 0 && (

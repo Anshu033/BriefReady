@@ -21,7 +21,7 @@ export const useAuth = create<AuthState>((set) => ({
 }));
 
 type Theme = 'dark' | 'light';
-const saved = (): Theme => { try { return localStorage.getItem('br_theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
+const saved = (): Theme => { try { return localStorage.getItem('br_theme') === 'dark' ? 'dark' : 'light'; } catch { return 'light'; } };
 const apply = (t: Theme) => document.documentElement.classList.toggle('dark', t === 'dark');
 apply(saved());
 export const useTheme = create<{ theme: Theme; setTheme: (t: Theme) => void }>((set) => ({

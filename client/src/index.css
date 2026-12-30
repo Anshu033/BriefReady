@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-:root { --sidebar:#ffffff; --bg:#f6f7fb; --surface:#ffffff; --raised:#eef1f8; --line:#e0e4ef; --text:#111833; --muted:#5a6381; --blue:#2f5bea; --violet:#7247e0; --green:#0f7a50; --amber:#96590a; --red:#c52b36; }
+:root { --sidebar:#ede5d5; --bg:#f6f1e7; --surface:#fffcf5; --raised:#f1ebdd; --line:#e0d6c3; --text:#262a36; --muted:#5f6372; --blue:#2f5f99; --violet:#47569e; --green:#245c4c; --amber:#7a4f07; --red:#943232; }
 .dark { --bg:#14171d; --sidebar:#191e29; --surface:#1e2533; --raised:#28314a; --line:#333e58; --text:#f1f3f8; --muted:#a3adc2; --blue:#78a9e8; --violet:#97a6f5; --green:#56c7a0; --amber:#e8b66a; --red:#e47c87; }
 
 @theme inline {
